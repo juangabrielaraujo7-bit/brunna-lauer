@@ -232,9 +232,77 @@ const bairrosSorocaba = [
   "Vivendas do Lago",
   "Wanel Ville"
 ];
-const sugestoesBairros = document.createElement('datalist');
-sugestoesBairros.id = 'bairros-sorocaba';
-bairrosSorocaba.forEach(bairro => sugestoesBairros.append(new Option(bairro, bairro)));
-document.body.append(sugestoesBairros);
-document.querySelectorAll('input[name="bairro"]').forEach(input => input.setAttribute('list', sugestoesBairros.id));
+const normalizarBairro = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').trim();
+document.querySelectorAll('input[name="bairro"]').forEach((input, indice) => {
+  const wrapper = document.createElement('span');
+  wrapper.className = 'bairro-dropdown';
+  input.parentNode.insertBefore(wrapper, input);
+  wrapper.append(input);
+  const lista = document.createElement('div');
+  lista.className = 'bairro-opcoes';
+  lista.id = `bairro-opcoes-${indice}`;
+  lista.setAttribute('role', 'listbox');
+  lista.hidden = true;
+  wrapper.append(lista);
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-controls', lista.id);
+  input.setAttribute('aria-expanded', 'false');
+  let ativo = -1;
+
+  function fechar() {
+    lista.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    ativo = -1;
+  }
+  function renderizar() {
+    const busca = normalizarBairro(input.value);
+    const bairros = bairrosSorocaba.filter(bairro => normalizarBairro(bairro).includes(busca));
+    lista.replaceChildren();
+    ativo = -1;
+    input.removeAttribute('aria-activedescendant');
+    if (!bairros.length) {
+      const aviso = document.createElement('div');
+      aviso.className = 'bairro-sem-resultado';
+      aviso.textContent = 'Nenhum bairro encontrado. Você pode digitar outro nome.';
+      lista.append(aviso);
+    }
+    bairros.forEach((bairro, numero) => {
+      const opcao = document.createElement('div');
+      opcao.className = 'bairro-opcao';
+      opcao.id = `${lista.id}-${numero}`;
+      opcao.setAttribute('role', 'option');
+      opcao.setAttribute('aria-selected', 'false');
+      opcao.textContent = bairro;
+      opcao.addEventListener('mousedown', event => event.preventDefault());
+      opcao.addEventListener('click', event => { event.preventDefault(); input.value = bairro; input.dispatchEvent(new Event('change', { bubbles: true })); fechar(); input.focus(); });
+      lista.append(opcao);
+    });
+    lista.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  input.addEventListener('focus', renderizar);
+  input.addEventListener('input', renderizar);
+  input.addEventListener('keydown', event => {
+    const opcoes = [...lista.querySelectorAll('[role="option"]')];
+    if (event.key === 'Escape') { fechar(); return; }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (lista.hidden) renderizar();
+      const disponiveis = [...lista.querySelectorAll('[role="option"]')];
+      if (!disponiveis.length) return;
+      ativo = event.key === 'ArrowDown' ? Math.min(ativo + 1, disponiveis.length - 1) : Math.max(ativo - 1, 0);
+      disponiveis.forEach((item, i) => item.setAttribute('aria-selected', String(i === ativo)));
+      input.setAttribute('aria-activedescendant', disponiveis[ativo].id);
+      disponiveis[ativo].scrollIntoView({ block: 'nearest' });
+    } else if (event.key === 'Enter' && !lista.hidden && ativo >= 0 && opcoes[ativo]) {
+      event.preventDefault();
+      opcoes[ativo].click();
+    }
+  });
+  document.addEventListener('pointerdown', event => { if (!wrapper.contains(event.target)) fechar(); });
+  input.addEventListener('blur', () => { setTimeout(() => { if (!wrapper.contains(document.activeElement)) fechar(); }, 100); });
+});
 
