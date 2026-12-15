@@ -135,6 +135,9 @@ html{scroll-behavior:smooth}.about-section{padding:95px max(24px,5vw) 85px;backg
 .detail-address, .detail-location { color: var(--muted); line-height: 1.6; }
 .detail-features { margin-top: 26px; line-height: 1.8; font-size: 17px; }
 .detail-description { white-space: pre-line; line-height: 1.75; }
+.detail-map { width: 100%; height: 340px; border: 0; border-radius: 14px; margin-top: 12px; background: #eee; }
+.map-note { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.map-link { display: inline-block; color: var(--emerald); text-decoration: underline; text-underline-offset: 3px; }
 .detail-pricebox { position: sticky; top: 24px; border: 1px solid var(--line); border-radius: 16px; padding: 26px; box-shadow: 0 8px 25px #0000000d; }
 .detail-price { font-size: 28px; font-weight: 600; margin: 0 0 15px; }
 .detail-fees, .detail-pricebox > p:last-child { color: var(--muted); font-size: 14px; line-height: 1.6; }
