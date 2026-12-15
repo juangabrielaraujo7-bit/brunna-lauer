@@ -42,12 +42,14 @@ function showListings() {
       const photo = document.createElement('div');
       photo.className = 'property-image';
       const image = document.createElement('img');
+      image.onerror = () => { image.onerror = null; image.src = property.fotosLocais?.[current] || ''; };
+      let current = 0;
       image.src = property.fotos[0];
       image.alt = `${property.tipo} em ${property.bairro}, ${property.cidade}`;
       image.loading = 'lazy';
       photo.append(image);
       if (property.fotos.length > 1) {
-        let current = 0;
+
         const previous = document.createElement('button');
         const next = document.createElement('button');
         previous.className = 'photo-prev';
@@ -57,8 +59,8 @@ function showListings() {
         next.textContent = '›';
         previous.setAttribute('aria-label', 'Foto anterior');
         next.setAttribute('aria-label', 'Próxima foto');
-        previous.addEventListener('click', () => { current = (current + property.fotos.length - 1) % property.fotos.length; image.src = property.fotos[current]; });
-        next.addEventListener('click', () => { current = (current + 1) % property.fotos.length; image.src = property.fotos[current]; });
+        previous.addEventListener('click', () => { current = (current + property.fotos.length - 1) % property.fotos.length; image.onerror = () => { image.onerror = null; image.src = property.fotosLocais?.[current] || ''; }; image.src = property.fotos[current]; });
+        next.addEventListener('click', () => { current = (current + 1) % property.fotos.length; image.onerror = () => { image.onerror = null; image.src = property.fotosLocais?.[current] || ''; }; image.src = property.fotos[current]; });
         photo.append(previous, next);
       }
       card.prepend(photo);
