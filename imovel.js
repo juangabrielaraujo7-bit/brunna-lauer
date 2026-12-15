@@ -8,8 +8,9 @@ document.querySelector('#back-results').href = `imoveis.html?finalidade=${purpos
 const dialog = document.querySelector('#photo-dialog');
 const dialogImage = dialog.querySelector('img');
 let photos = [];
+let localPhotos = [];
 let current = 0;
-function displayPhoto() { dialogImage.src = photos[current]; dialog.querySelector('.gallery-count').textContent = `${current + 1} / ${photos.length}`; }
+function displayPhoto() { dialogImage.onerror = () => { dialogImage.onerror = null; dialogImage.src = localPhotos[current] || ''; }; dialogImage.src = photos[current]; dialog.querySelector('.gallery-count').textContent = `${current + 1} / ${photos.length}`; }
 dialog.querySelector('.gallery-close').addEventListener('click', () => dialog.close());
 dialog.querySelector('.gallery-prev').addEventListener('click', () => { current = (current + photos.length - 1) % photos.length; displayPhoto(); });
 dialog.querySelector('.gallery-next').addEventListener('click', () => { current = (current + 1) % photos.length; displayPhoto(); });
@@ -18,6 +19,7 @@ fetch('imoveis-dados.json').then(response => { if (!response.ok) throw new Error
   const property = properties.find(item => item.id === id);
   if (!property || !(renting ? property.aluguel : property.venda)) { page.textContent = 'Imóvel não encontrado para esta modalidade.'; return; }
   photos = property.fotos || [];
+  localPhotos = property.fotosLocais || [];
   document.title = `${property.tipo} em ${property.bairro} | Bruna Lauer`;
   page.innerHTML = `<a class="detail-return" href="imoveis.html?finalidade=${purpose}">← Voltar aos imóveis</a><div class="detail-gallery"></div><div class="detail-layout"><div><section class="detail-section"><p class="detail-type"></p><h1 class="detail-title"></h1><p class="detail-address"></p><div class="detail-features"></div></section><section class="detail-section"><h2>Sobre este imóvel</h2><p class="detail-description"></p></section><section class="detail-section"><h2>Localização</h2><p class="detail-location"></p></section></div><aside class="detail-pricebox"><h2>${renting ? 'Aluguel' : 'Valor de venda'}</h2><p class="detail-price"></p><div class="detail-fees"></div><a class="detail-contact" href="https://www.instagram.com/brunalauerimoveis/" target="_blank" rel="noopener noreferrer">Conversar com a Bruna</a><p>Consulte disponibilidade e valores.</p></aside></div>`;
   page.querySelector('.detail-type').textContent = renting ? 'PARA ALUGAR' : 'À VENDA';
@@ -47,5 +49,5 @@ fetch('imoveis-dados.json').then(response => { if (!response.ok) throw new Error
   page.querySelector('.detail-price').textContent = money.format(renting ? property.aluguel : property.venda) + (renting ? ' / mês' : '');
   page.querySelector('.detail-fees').textContent = `Condomínio: ${property.condominio == null ? 'não informado' : money.format(property.condominio)}  ·  IPTU: ${property.iptu == null ? 'não informado' : money.format(property.iptu)}`;
   const gallery = page.querySelector('.detail-gallery');
-  photos.forEach((src, index) => { const button = document.createElement('button'); button.type = 'button'; button.setAttribute('aria-label', `Ver foto ${index + 1}`); const img = document.createElement('img'); img.src = src; img.alt = `${property.tipo} em ${property.bairro}, foto ${index + 1}`; button.append(img); button.addEventListener('click', () => { current = index; displayPhoto(); dialog.showModal(); }); gallery.append(button); });
+  photos.forEach((src, index) => { const button = document.createElement('button'); button.type = 'button'; button.setAttribute('aria-label', `Ver foto ${index + 1}`); const img = document.createElement('img'); img.onerror = () => { img.onerror = null; img.src = localPhotos[index] || ''; }; img.src = src; img.alt = `${property.tipo} em ${property.bairro}, foto ${index + 1}`; button.append(img); button.addEventListener('click', () => { current = index; displayPhoto(); dialog.showModal(); }); gallery.append(button); });
 }).catch(() => { page.textContent = 'Não foi possível carregar este imóvel. Tente novamente.'; });
