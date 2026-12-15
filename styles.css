@@ -77,22 +77,10 @@ html{scroll-behavior:smooth}.about-section{padding:95px max(24px,5vw) 85px;backg
   -webkit-mask-composite: source-in;
 }
 .bruna-portrait img { height: 100%; max-height: none; border-radius: 0; object-position: center; }
-.reason-list { gap: 12px; }
-.reason { padding: 20px 22px 20px 30px; background: #fff; border: 1px solid #e5e5df; border-radius: 16px; }
-.reason:last-child { padding-bottom: 20px; }
-.reason:not(:last-child)::before { left: 4px; top: 17px; bottom: -34px; }
-.reason-dot { top: 25px; z-index: 1; }
-.reason h3 { font-size: 20px; }
 @media (max-width: 740px) {
   .about-section { padding: 60px 20px; }
   .about-composition { gap: 16px; margin-top: 12px; }
   .bruna-portrait { height: 360px; margin: 0 -10px; }
   .bruna-portrait img { max-height: none; object-position: center 35%; }
-  .reason-list { gap: 10px; padding-left: 5px; }
-  .reason { padding: 18px 18px 18px 26px; }
-  .reason:last-child { padding-bottom: 18px; }
-  .reason h3 { font-size: 18px; }
-  .reason p { font-size: 15px; }
-  .reason-dot { top: 23px; }
 }
 
