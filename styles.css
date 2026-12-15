@@ -138,6 +138,13 @@ html{scroll-behavior:smooth}.about-section{padding:95px max(24px,5vw) 85px;backg
 .detail-map { width: 100%; height: 340px; border: 0; border-radius: 14px; margin-top: 12px; background: #eee; }
 .map-note { font-size: 14px; color: var(--muted); line-height: 1.5; }
 .map-link { display: inline-block; color: var(--emerald); text-decoration: underline; text-underline-offset: 3px; }
+.bairro-dropdown { position: relative; display: block; width: 100%; min-width: 0; }
+.bairro-opcoes { position: absolute; z-index: 30; top: calc(100% + 12px); left: -18px; width: calc(100% + 36px); max-height: 260px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 12px 30px #0002; }
+.bairro-opcoes[hidden] { display: none; }
+.bairro-opcao { padding: 11px 13px; border-radius: 8px; cursor: pointer; font-size: 15px; font-weight: 400; color: var(--graphite); }
+.bairro-opcao:hover, .bairro-opcao[aria-selected="true"] { background: #eaf5f0; color: var(--emerald); }
+.bairro-sem-resultado { padding: 12px; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--muted); }
+.results-filters .bairro-opcoes { top: calc(100% + 5px); left: 0; width: 100%; }
 .detail-pricebox { position: sticky; top: 24px; border: 1px solid var(--line); border-radius: 16px; padding: 26px; box-shadow: 0 8px 25px #0000000d; }
 .detail-price { font-size: 28px; font-weight: 600; margin: 0 0 15px; }
 .detail-fees, .detail-pricebox > p:last-child { color: var(--muted); font-size: 14px; line-height: 1.6; }
