@@ -52,40 +52,9 @@ dialog.addEventListener('click', event => {
 });
 form.addEventListener('submit', event => {
   event.preventDefault();
-  showListings();
-  document.querySelector('#imoveis').scrollIntoView({ behavior: 'smooth' });
+  const params = new URLSearchParams(new FormData(form));
+  window.location.href = `imoveis.html?${params}`;
 });
 updatePrices();
-
-const listingsGrid = document.querySelector('.listings-grid');
-const listingsStatus = document.querySelector('.listings-status');
-const listingsEmpty = document.querySelector('.listings-empty');
-const listingTabs = document.querySelectorAll('[data-listing-purpose]');
-
-function showListings() {
-  const renting = form.elements.finalidade.value === 'alugar';
-  const amount = renting ? 1800 : 250000;
-  const neighborhood = form.elements.bairro.value.trim().toLocaleLowerCase('pt-BR');
-  const maxPrice = Number(form.elements.valor.value);
-  const bedrooms = Number(form.elements.quartos.value);
-  const matches = (!neighborhood || 'centro'.includes(neighborhood)) && (!maxPrice || amount <= maxPrice) && (!bedrooms || bedrooms <= 2);
-  listingTabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.listingPurpose === form.elements.finalidade.value)));
-  listingsGrid.replaceChildren();
-  listingsEmpty.hidden = matches;
-  listingsStatus.textContent = matches ? `Exemplos para ${renting ? 'alugar' : 'comprar'} em Sorocaba` : 'Nenhum exemplo encontrado';
-  if (!matches) return;
-  for (let index = 0; index < 6; index++) {
-    const card = document.createElement('article');
-    card.className = 'property-card';
-    card.innerHTML = `<div class="property-image"><img src="assets/hero-hd.png" alt="Imagem ilustrativa de imóvel" loading="lazy"><span>EXEMPLO FICTÍCIO</span></div><div class="property-content"><p class="property-type">Apartamento · ${renting ? 'Aluguel' : 'Venda'}</p><h3>Centro, Sorocaba</h3><p class="property-features">55 m² <span>·</span> 2 quartos <span>·</span> 1 vaga</p><p class="property-price">${currency.format(amount)}${renting ? '<small> / mês</small>' : ''}</p><p class="property-note">Valores e informações ilustrativos</p></div>`;
-    listingsGrid.append(card);
-  }
-}
-listingTabs.forEach(tab => tab.addEventListener('click', () => {
-  form.elements.finalidade.value = tab.dataset.listingPurpose;
-  updatePrices();
-  showListings();
-}));
-showListings();
 
 nav.querySelectorAll('a[href="#sobre-a-bruna"]').forEach(link => link.addEventListener('click', closeMenu));

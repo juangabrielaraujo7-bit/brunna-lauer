@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Imóveis em Sorocaba | Bruna Lauer</title>
+  <link rel="icon" href="assets/simbolo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="imoveis.js" defer></script>
+</head>
+<body>
+  <header class="header results-header">
+    <a class="brand" href="./" aria-label="Bruna Lauer — página inicial"><img src="assets/simbolo.svg" width="43" height="55" alt=""><span>Bruna Lauer</span></a>
+    <a class="back-home" href="./#busca">Voltar à busca</a>
+  </header>
+  <main>
+    <section class="listings" aria-labelledby="listings-title">
+      <div class="listings-inner">
+        <div class="listings-heading"><div><p class="eyebrow">ENCONTRE SEU LUGAR</p><h1 id="listings-title">Imóveis em Sorocaba</h1><p>Encontre opções para seu próximo passo.</p></div>
+          <div class="listings-tabs" aria-label="Finalidade"><button type="button" data-listing-purpose="comprar" aria-pressed="true">Comprar</button><button type="button" data-listing-purpose="alugar" aria-pressed="false">Alugar</button></div>
+        </div>
+        <form class="results-filters" id="results-filters">
+          <label>Bairro<input name="bairro" placeholder="Todos os bairros" maxlength="100"></label>
+          <label>Valor total até<select name="valor"><option value="">Qualquer valor</option></select></label>
+          <label>Quartos<select name="quartos"><option value="">Qualquer quantidade</option><option value="1">1 ou mais</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></label>
+          <button type="submit">Buscar imóveis</button>
+        </form>
+        <p class="example-notice">Prévia da vitrine: os anúncios abaixo são exemplos fictícios.</p>
+        <p class="listings-status" aria-live="polite"></p>
+        <div class="listings-grid"></div>
+        <p class="listings-empty" hidden>Nenhum exemplo corresponde aos filtros. Altere os critérios para ver os anúncios.</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
