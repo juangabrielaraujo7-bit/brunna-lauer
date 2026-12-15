@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = __dirname;
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
-const publicFiles = new Set(['index.html', 'styles.css', 'app.js', 'imoveis.html', 'imoveis.js', 'imovel.html', 'imovel.js', 'imoveis-dados.json']);
+const publicFiles = new Set(['index.html', 'styles.css', 'app.js', 'bairros.js', 'imoveis.html', 'imoveis.js', 'imovel.html', 'imovel.js', 'imoveis-dados.json']);
 http.createServer((req, res) => {
   let requested;
   try { requested = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/^\/+/, '') || 'index.html'; } catch { res.writeHead(400).end(); return; }
