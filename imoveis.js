@@ -6,6 +6,7 @@ const tabs = document.querySelectorAll('[data-listing-purpose]');
 const params = new URLSearchParams(location.search);
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 let purpose = params.get('finalidade') === 'alugar' ? 'alugar' : 'comprar';
+let properties = [];
 
 function updatePrices(selected = '') {
   const values = purpose === 'alugar' ? [1500, 2000, 2500, 3000, 4000, 5000] : [250000, 300000, 400000, 500000, 700000, 1000000];
@@ -13,22 +14,64 @@ function updatePrices(selected = '') {
   form.elements.valor.value = selected;
 }
 
+function normalized(value) {
+  return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 function showListings() {
   const renting = purpose === 'alugar';
-  const amount = renting ? 1800 : 250000;
-  const neighborhood = form.elements.bairro.value.trim().toLocaleLowerCase('pt-BR');
   const maxPrice = Number(form.elements.valor.value);
   const bedrooms = Number(form.elements.quartos.value);
-  const matches = (!neighborhood || 'centro'.includes(neighborhood)) && (!maxPrice || amount <= maxPrice) && (!bedrooms || bedrooms <= 2);
+  const neighborhood = normalized(form.elements.bairro.value);
+  const matches = properties.filter(property => {
+    const amount = renting ? property.aluguel : property.venda;
+    return amount && (!maxPrice || amount <= maxPrice) && (!bedrooms || property.quartos >= bedrooms) && (!neighborhood || normalized(property.bairro).includes(neighborhood));
+  });
   tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.listingPurpose === purpose)));
   grid.replaceChildren();
-  empty.hidden = matches;
-  status.textContent = matches ? `Exemplos para ${renting ? 'alugar' : 'comprar'} em Sorocaba` : 'Nenhum exemplo encontrado';
-  if (!matches) return;
-  for (let index = 0; index < 6; index++) {
+  empty.hidden = matches.length > 0;
+  status.textContent = `${matches.length} ${matches.length === 1 ? 'imóvel encontrado' : 'imóveis encontrados'}`;
+  for (const property of matches) {
     const card = document.createElement('article');
     card.className = 'property-card';
-    card.innerHTML = `<div class="property-image"><img src="assets/hero-hd.png" alt="Imagem ilustrativa de imóvel" loading="lazy"><span>EXEMPLO FICTÍCIO</span></div><div class="property-content"><p class="property-type">Apartamento · ${renting ? 'Aluguel' : 'Venda'}</p><h3>Centro, Sorocaba</h3><p class="property-features">55 m² <span>·</span> 2 quartos <span>·</span> 1 vaga</p><p class="property-price">${currency.format(amount)}${renting ? '<small> / mês</small>' : ''}</p><p class="property-note">Valores e informações ilustrativos</p></div>`;
+    const amount = renting ? property.aluguel : property.venda;
+    const fees = [property.condominio == null ? 'Condomínio não informado' : `Condomínio ${currency.format(property.condominio)}`, property.iptu == null ? 'IPTU não informado' : `IPTU ${currency.format(property.iptu)}`];
+    card.innerHTML = `<div class="property-content"><p class="property-type">${property.tipo} · ${renting ? 'Aluguel' : 'Venda'}</p><h3>${property.bairro}, ${property.cidade}</h3><p class="property-note">${property.rua}</p><p class="property-features">${property.area} m² · ${property.quartos} quartos · ${property.banheiros} ${property.banheiros === 1 ? 'banheiro' : 'banheiros'} · ${property.vagas} ${property.vagas === 1 ? 'vaga' : 'vagas'}</p><p class="property-price">${currency.format(amount)}${renting ? '<small> / mês</small>' : ''}</p><p class="property-note">${fees.join(' · ')}</p><a class="about-cta" href="${property.url}" target="_blank" rel="noopener noreferrer">Ver fotos e detalhes</a></div>`;
+    if (property.fotos?.length) {
+      const photo = document.createElement('div');
+      photo.className = 'property-image';
+      const image = document.createElement('img');
+      image.src = property.fotos[0];
+      image.alt = `${property.tipo} em ${property.bairro}, ${property.cidade}`;
+      image.loading = 'lazy';
+      photo.append(image);
+      if (property.fotos.length > 1) {
+        let current = 0;
+        const previous = document.createElement('button');
+        const next = document.createElement('button');
+        previous.className = 'photo-prev';
+        next.className = 'photo-next';
+        previous.type = next.type = 'button';
+        previous.textContent = '‹';
+        next.textContent = '›';
+        previous.setAttribute('aria-label', 'Foto anterior');
+        next.setAttribute('aria-label', 'Próxima foto');
+        previous.addEventListener('click', () => { current = (current + property.fotos.length - 1) % property.fotos.length; image.src = property.fotos[current]; });
+        next.addEventListener('click', () => { current = (current + 1) % property.fotos.length; image.src = property.fotos[current]; });
+        photo.append(previous, next);
+      }
+      card.prepend(photo);
+    }
+    if (property.descricao) {
+      const details = document.createElement('details');
+      const label = document.createElement('summary');
+      const text = document.createElement('p');
+      label.textContent = 'Descrição do imóvel';
+      text.textContent = property.descricao;
+      text.style.whiteSpace = 'pre-line';
+      details.append(label, text);
+      card.querySelector('.property-content').append(details);
+    }
     grid.append(card);
   }
 }
@@ -44,11 +87,13 @@ form.elements.quartos.value = params.get('quartos') || '';
 updatePrices(params.get('valor') || '');
 form.addEventListener('submit', event => { event.preventDefault(); updateUrl(); showListings(); });
 tabs.forEach(tab => tab.addEventListener('click', () => {
-  if (purpose !== tab.dataset.listingPurpose) {
-    purpose = tab.dataset.listingPurpose;
-    updatePrices();
-  }
+  if (purpose !== tab.dataset.listingPurpose) { purpose = tab.dataset.listingPurpose; updatePrices(); }
   updateUrl();
   showListings();
 }));
-showListings();
+fetch('imoveis-dados.json').then(response => {
+  if (!response.ok) throw new Error('Falha ao carregar os imóveis');
+  return response.json();
+}).then(data => { properties = data; showListings(); }).catch(() => {
+  status.textContent = 'Não foi possível carregar os imóveis. Tente novamente mais tarde.';
+});
