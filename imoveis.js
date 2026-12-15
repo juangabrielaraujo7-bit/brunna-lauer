@@ -36,7 +36,8 @@ function showListings() {
     card.className = 'property-card';
     const amount = renting ? property.aluguel : property.venda;
     const fees = [property.condominio == null ? 'Condomínio não informado' : `Condomínio ${currency.format(property.condominio)}`, property.iptu == null ? 'IPTU não informado' : `IPTU ${currency.format(property.iptu)}`];
-    card.innerHTML = `<div class="property-content"><p class="property-type">${property.tipo} · ${renting ? 'Aluguel' : 'Venda'}</p><h3>${property.bairro}, ${property.cidade}</h3><p class="property-note">${property.rua}</p><p class="property-features">${property.area} m² · ${property.quartos} quartos · ${property.banheiros} ${property.banheiros === 1 ? 'banheiro' : 'banheiros'} · ${property.vagas} ${property.vagas === 1 ? 'vaga' : 'vagas'}</p><p class="property-price">${currency.format(amount)}${renting ? '<small> / mês</small>' : ''}</p><p class="property-note">${fees.join(' · ')}</p><a class="about-cta" href="${property.url}" target="_blank" rel="noopener noreferrer">Ver fotos e detalhes</a></div>`;
+    const detailUrl = `imovel.html?id=${encodeURIComponent(property.id)}&finalidade=${purpose}`;
+    card.innerHTML = `<div class="property-content"><p class="property-type">${property.tipo} · ${renting ? 'Aluguel' : 'Venda'}</p><h3><a class="card-detail-link" href="${detailUrl}">${property.bairro}, ${property.cidade}</a></h3><p class="property-note">${property.rua}</p><p class="property-features">${property.area} m² · ${property.quartos} quartos · ${property.banheiros} ${property.banheiros === 1 ? 'banheiro' : 'banheiros'} · ${property.vagas} ${property.vagas === 1 ? 'vaga' : 'vagas'}</p><p class="property-price">${currency.format(amount)}${renting ? '<small> / mês</small>' : ''}</p><p class="property-note">${fees.join(' · ')}</p></div>`;
     if (property.fotos?.length) {
       const photo = document.createElement('div');
       photo.className = 'property-image';
@@ -62,16 +63,9 @@ function showListings() {
       }
       card.prepend(photo);
     }
-    if (property.descricao) {
-      const details = document.createElement('details');
-      const label = document.createElement('summary');
-      const text = document.createElement('p');
-      label.textContent = 'Descrição do imóvel';
-      text.textContent = property.descricao;
-      text.style.whiteSpace = 'pre-line';
-      details.append(label, text);
-      card.querySelector('.property-content').append(details);
-    }
+    card.addEventListener('click', event => {
+      if (!event.target.closest('button, a')) window.location.href = detailUrl;
+    });
     grid.append(card);
   }
 }
