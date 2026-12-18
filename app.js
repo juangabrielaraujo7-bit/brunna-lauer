@@ -57,4 +57,4 @@ form.addEventListener('submit', event => {
 });
 updatePrices();
 
-nav.querySelectorAll('a[href="#sobre-a-bruna"]').forEach(link => link.addEventListener('click', closeMenu));
+nav.querySelectorAll('a[href="#sobre-a-bruna"], a[href="#por-que-escolher"]').forEach(link => link.addEventListener('click', closeMenu));
