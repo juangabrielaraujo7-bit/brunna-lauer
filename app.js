@@ -22,9 +22,6 @@ function openDialog(kind) {
   } else if (kind === 'why') {
     title.textContent = 'Por que escolher a Bruna?';
     description.textContent = 'Converse diretamente com a corretora, conte o que procura em Sorocaba e combine uma visita para conhecer o imóvel de perto.';
-  } else if (kind === 'help') {
-    title.textContent = 'Como podemos ajudar?';
-    description.textContent = 'Use os filtros para informar o perfil de imóvel que procura. Para tirar dúvidas, anunciar um imóvel ou agendar uma visita, fale com a Bruna.';
   } else {
     title.textContent = 'Seu imóvel, novos planos.';
     description.textContent = 'Quer vender ou alugar seu imóvel em Sorocaba? Converse com a Bruna e conheça o trabalho dela.';
@@ -57,4 +54,4 @@ form.addEventListener('submit', event => {
 });
 updatePrices();
 
-nav.querySelectorAll('a[href="#sobre-a-bruna"], a[href="#por-que-escolher"]').forEach(link => link.addEventListener('click', closeMenu));
+nav.querySelectorAll('a[href="#sobre-a-bruna"], a[href="#por-que-escolher"], a[href="#duvidas"]').forEach(link => link.addEventListener('click', closeMenu));

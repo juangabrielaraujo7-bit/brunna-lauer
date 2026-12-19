@@ -193,3 +193,39 @@ h1, h2, h3, .property-price, .detail-price { color: var(--graphite); }
 .results-filters button:hover, .detail-contact:hover { background: var(--sky); border-color: var(--blue); color: var(--graphite); }
 .search-button { background: var(--blue); color: var(--graphite); font-weight: 700; }
 ::selection { background: var(--sky); color: var(--graphite); }
+
+.home-inner { max-width: 1180px; margin: auto; }
+.service-flow, .home-faq, .home-contact { padding: clamp(56px, 6vw, 96px) 5%; scroll-margin-top: 30px; }
+.home-inner h2 { font-size: clamp(30px, 3vw, 44px); font-weight: 400; letter-spacing: -.035em; line-height: 1.13; margin: 0; text-wrap: balance; }
+.home-inner p:not(.eyebrow) { margin: 10px 0 0; line-height: 1.6; font-size: 17px; }
+.service-flow { background: var(--sky); }
+.service-flow ol { margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4,1fr); list-style: none; }
+.service-flow li { position: relative; padding-right: 26px; }
+.service-flow li::before { content: counter(list-item); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--paper); background: var(--graphite); font-size: 19px; }
+.service-flow li:not(:last-child)::after { content: ""; position: absolute; left: 54px; right: 10px; top: 22px; height: 1px; background: var(--blue); }
+.service-flow h3 { font-size: 21px; font-weight: 600; line-height: 1.3; margin: 22px 0 0; text-wrap: balance; }
+.home-faq .home-inner { display: grid; grid-template-columns: 1fr 2fr; gap: 6%; }
+.home-faq details { border-bottom: 1px solid var(--line); }
+.home-faq details:first-child { border-top: 1px solid var(--line); }
+.home-faq summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 18px; font-size: clamp(18px,1.5vw,21px); line-height: 1.4; padding: 22px 0; list-style: none; }
+.home-faq summary::-webkit-details-marker { display: none; }
+.home-faq summary::after { content: "+"; font-size: 26px; line-height: 1; }
+.home-faq details[open] summary::after { content: "−"; }
+.home-faq details[open] summary { font-weight: 600; }
+.home-faq details p:not(.eyebrow) { margin: 0 0 22px; max-width: 65ch; }
+.home-faq a { text-decoration: underline; text-underline-offset: 3px; }
+.home-contact { background: var(--sky); text-align: center; }
+.home-contact .home-inner { max-width: 740px; }
+.home-contact .home-inner p { margin: 20px auto 26px; max-width: 580px; }
+.home-contact .about-cta:hover { background: var(--graphite); color: var(--paper); text-decoration: underline; }
+@media(max-width: 940px) {
+  .service-flow ol, .home-faq .home-inner { display: block; }
+  .home-faq h2 { margin-bottom: 28px; }
+  .service-flow ol { margin-top: 32px; }
+  .service-flow li { padding: 4px 0 32px 56px; }
+  .service-flow li:last-child { padding-bottom: 0; }
+  .service-flow li::before { position: absolute; left: 0; top: 0; width: 36px; height: 36px; font-size: 16px; }
+  .service-flow li:not(:last-child)::after { left: 18px; top: 44px; bottom: 8px; height: auto; width: 1px; }
+  .service-flow h3 { margin: 0; font-size: 19px; }
+  .home-inner p:not(.eyebrow) { font-size: 16px; }
+}
